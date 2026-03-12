@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A Letter For You 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    .back-btn, .letter-img, .open-letter, .full-letter img { touch-action: manipulation; }
+
+    body {
+      background: #fdd5e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(143,1,0,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(255,150,150,0.08) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Back button */
+    .back-btn {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.4rem;
+      color: #8f0100;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+      z-index: 100;
+      text-decoration: none;
+    }
+    .back-btn:hover { opacity: 1; }
+
+    /* Stage - where everything happens */
+    .stage {
+      position: relative;
+      width: 420px;
+      height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Title from top */
+    .title {
+      position: fixed;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.8rem;
+      color: #8f0100;
+      text-shadow: 2px 4px 16px rgba(143,1,0,0.2);
+      white-space: nowrap;
+      z-index: 10;
+      opacity: 0;
+      text-align: center;
+      transition: top 1s cubic-bezier(0.22,1,0.36,1), opacity 0.8s ease;
+    }
+
+    .title.visible {
+      top: 32px;
+      opacity: 1;
+    }
+
+    /* Letter image */
+    .letter-img {
+      position: absolute;
+      width: 280px;
+      bottom: -350px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      opacity: 0;
+      cursor: pointer;
+      transition: filter 0.3s;
+      filter: drop-shadow(0 15px 35px rgba(143,1,0,0.25));
+    }
+
+    .letter-img:hover {
+      filter: drop-shadow(0 20px 45px rgba(143,1,0,0.4));
+    }
+
+    /* Wax seal */
+    .wax-img {
+      position: absolute;
+      width: 110px;
+      bottom: -350px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      opacity: 0;
+      filter: drop-shadow(0 6px 16px rgba(143,1,0,0.3));
+    }
+
+    /* Open letter */
+    .open-letter {
+      position: absolute;
+      width: 300px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 5;
+      opacity: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 15px 40px rgba(143,1,0,0.3));
+      transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+    }
+
+    .open-letter.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    /* Full letter */
+    .full-letter {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(253,213,224,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s;
+      backdrop-filter: blur(4px);
+    }
+
+    .full-letter.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .full-letter img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 30px 80px rgba(143,1,0,0.3);
+      animation: letterReveal 0.7s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes letterReveal {
+      from { transform: scale(0.7) rotate(-2deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .close-hint {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #8f0100;
+      opacity: 0.5;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      z-index: 21;
+    }
+
+    /* Floating hearts */
+    .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: floatH linear infinite;
+    }
+    @keyframes floatH {
+      0%   { opacity: 0; transform: translateY(0) rotate(0deg); }
+      10%  { opacity: 0.5; }
+      90%  { opacity: 0.2; }
+      100% { opacity: 0; transform: translateY(-110vh) rotate(360deg); }
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 600px) {
+      body { overflow-y: auto; }
+      .title {
+        font-size: 3rem;
+      }
+      .stage {
+        width: 90vw;
+        height: auto;
+      }
+      .letter-img {
+        width: 70vw;
+      }
+      .wax-img {
+        width: 80px;
+      }
+      .open-letter {
+        width: 80vw;
+      }
+      .back-btn {
+        top: 18px;
+        left: 18px;
+        font-size: 1.2rem;
+      }
+      .full-letter img {
+        max-width: 95vw;
+        max-height: 95vh;
+      }
+      .close-hint {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</div>
+</head>
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<a class="back-btn" href="page2.html">← Back</a>
+
+<div class="title" id="title">A letter for you!</div>
+
+<div class="stage">
+  <!-- Closed letter (no wax) — used in animation approach 1 -->
+  <img class="letter-img" id="letterImg" src="pics/Closed letter without wax.png" alt="Letter"/>
+  <!-- Wax seal -->
+  <img class="wax-img" id="waxImg" src="pics/Letter wax.png" alt="Wax seal"/>
+  <!-- Final closed letter WITH wax (click to open) -->
+  <img class="letter-img open-letter" id="closedWithWax" src="pics/Closed Letter with wax.png" alt="Closed letter with wax" onclick="openLetter()"/>
+  <!-- Open letter (click to reveal full) -->
+  <img class="letter-img open-letter" id="openLetter" src="pics/Open letter.png" alt="Open letter" style="width:320px;" onclick="revealFull()"/>
+</div>
+
+<!-- Full letter overlay -->
+<div class="full-letter" id="fullLetter" onclick="closeFull()">
+  <img src="pics/Letter.png" alt="The letter"/>
+  <div class="close-hint">Click anywhere to close</div>
+</div>
+
+<script>
+  /* ─────────────────────────────────────────
+     ANIMATION SEQUENCE
+     Phase 1: Letter rises from bottom, pauses
+     Phase 2: Wax rises above center of letter
+     Phase 3: Letter jumps left, then back center
+     Phase 4: Wax settles on center, letter lands center
+     Phase 5: Title drops in, swap to combined image
+  ───────────────────────────────────────── */
+
+  const letter = document.getElementById('letterImg');
+  const wax    = document.getElementById('waxImg');
+  const final  = document.getElementById('closedWithWax');
+  const title  = document.getElementById('title');
+
+  let state = 0; // 0=intro, 1=openLetter shown, 2=fullLetter
+
+  function animate(el, styles, durationMs) {
+    return new Promise(resolve => {
+      Object.assign(el.style, styles);
+      setTimeout(resolve, durationMs);
+    });
+  }
+
+  async function runSequence() {
+    await new Promise(r => setTimeout(r, 500));
+
+    // Phase 1: letter rises to mid-screen (still below, opacity in)
+    letter.style.transition = 'bottom 1.2s cubic-bezier(0.22,1,0.36,1), opacity 0.5s';
+    letter.style.opacity = '1';
+    letter.style.bottom = '60px';
+    await sleep(1300);
+
+    // Phase 2: wax rises to appear above center of letter
+    wax.style.transition = 'bottom 1s cubic-bezier(0.22,1,0.36,1), opacity 0.5s';
+    wax.style.opacity = '1';
+    wax.style.bottom = '215px'; // above letter
+    await sleep(1100);
+
+    // Phase 3a: letter jumps left
+    letter.style.transition = 'bottom 0.5s ease, left 0.5s cubic-bezier(0.34,1.56,0.64,1), transform 0.5s';
+    letter.style.transform = 'translateX(calc(-50% - 90px))';
+    letter.style.bottom = '80px';
+    await sleep(550);
+
+    // Phase 3b: wax follows to new center of letter
+    wax.style.transition = 'bottom 0.45s ease, left 0.45s ease, transform 0.45s';
+    wax.style.transform = 'translateX(calc(-50% - 90px))';
+    await sleep(500);
+
+    // Phase 4a: letter jumps to screen center
+    letter.style.transition = 'bottom 0.65s cubic-bezier(0.34,1.56,0.64,1), transform 0.65s cubic-bezier(0.34,1.56,0.64,1)';
+    letter.style.transform = 'translateX(-50%)';
+    letter.style.bottom = '140px';
+    await sleep(300);
+
+    // Phase 4b: wax jumps to correct position on letter
+    wax.style.transition = 'bottom 0.6s cubic-bezier(0.34,1.56,0.64,1), transform 0.6s cubic-bezier(0.34,1.56,0.64,1)';
+    wax.style.transform = 'translateX(-50%)';
+    wax.style.bottom = '255px';
+    await sleep(700);
+
+    // Phase 5: Title drops in
+    title.classList.add('visible');
+    await sleep(700);
+
+    // Swap to combined image
+    letter.style.transition = 'opacity 0.3s';
+    wax.style.transition = 'opacity 0.3s';
+    letter.style.opacity = '0';
+    wax.style.opacity = '0';
+    await sleep(300);
+
+    // Show combined with wax, centered properly
+    final.style.transition = 'opacity 0.5s, transform 0.7s cubic-bezier(0.34,1.56,0.64,1)';
+    final.style.width = '280px';
+    final.classList.add('show');
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function openLetter() {
+    if (state !== 0) return;
+    state = 1;
+    // Hide closed letter
+    final.style.transition = 'opacity 0.35s, transform 0.35s';
+    final.style.opacity = '0';
+    final.style.transform = 'translate(-50%, -50%) scale(0.85)';
+    setTimeout(() => {
+      final.style.display = 'none';
+      // Show open letter
+      const ol = document.getElementById('openLetter');
+      ol.style.transition = 'opacity 0.5s, transform 0.6s cubic-bezier(0.34,1.56,0.64,1)';
+      ol.classList.add('show');
+    }, 350);
+  }
+
+  function revealFull() {
+    if (state !== 1) return;
+    state = 2;
+    document.getElementById('fullLetter').classList.add('show');
+  }
+
+  function closeFull() {
+    state = 1;
+    document.getElementById('fullLetter').classList.remove('show');
+  }
+
+  // Floating hearts
+  const heartsEl = document.getElementById('hearts');
+  const heartChars = ['♡','♥','❤','💕','💌'];
+  for (let i = 0; i < 15; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (7 + Math.random() * 9) + 's';
+    h.style.animationDelay = (Math.random() * 12) + 's';
+    h.style.fontSize = (0.8 + Math.random() * 1) + 'rem';
+    h.style.color = '#8f0100';
+    h.style.opacity = '0.4';
+    heartsEl.appendChild(h);
+  }
+
+  // Start
+  runSequence();
+</script>
+</body>
+</html>
